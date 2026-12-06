@@ -222,3 +222,9 @@ main tbody tr:hover { background: var(--theme-soft); }
   .theme-picker select { font-size: 12px; }
   #jobtrack-copyright-footer { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
 }
+
+.auth-panel { min-width: 0; }
+.auth-panel [role="status"] { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .auth-page { align-items: start; padding-top: 24px; }
+}
