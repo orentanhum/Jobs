@@ -140,7 +140,7 @@ export default function App(){
 
   const refreshOpportunities=async()=>{
     setRefreshing(true);setRefreshMsg('')
-    try{const{data,error}=await supabase.functions.invoke('refresh-opportunities');if(error)throw error;const pending=await supabase.from('job_candidates').select('id').eq('review_status','New');if(pending.error)throw pending.error;for(const c of pending.data??[]){const promoted=await supabase.rpc('promote_job_candidate',{candidate_id:c.id});if(promoted.error)throw promoted.error}await load();setRefreshMsg(`Refresh completed · ${data?.scanned??0} scanned · ${data?.new_opportunities??0} new`)}
+    try{const{data,error}=await supabase.functions.invoke('refresh-opportunities');if(error||!data?.ok)throw error||new Error('Discovery did not complete');if(data?.message&&!data?.new_opportunities){await load();setRefreshMsg(data.message);return}if(data.fit_assessment!=='unscored_pending_requirements_review')throw new Error('Discovery engine must validate role family before promotion');const returned=Array.isArray(data.inserted)?data.inserted:[];const ids=[...new Set<number>(returned.filter((c:any)=>c.fit_score===null).map((c:any)=>Number(c.id)).filter((id:number)=>Number.isSafeInteger(id)&&id>0))];for(const id of ids){const promoted=await supabase.rpc('promote_job_candidate',{candidate_id:id});if(promoted.error)throw promoted.error}await load();setRefreshMsg(`Refresh completed · ${data?.scanned??0} scanned · ${ids.length} new role matches, not scored until requirements review`)}
     catch{await load();setRefreshMsg('Refresh failed — existing opportunities reloaded.')}
     finally{setRefreshing(false)}
   }
