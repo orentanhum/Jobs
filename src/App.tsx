@@ -47,10 +47,10 @@ const cleanDescription = (s='') => {
 
 const normSkill=(s:string)=>s.toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}+#]+/gu,' ').trim()
 const Knowledge=({skill,profile,status}:{skill:string;profile:string[];status?:JobSkill['profile_match_status']})=>{
-  if(status&&status!=='unknown')return <span className={`rounded-full px-2 py-1 text-xs font-semibold ${status==='matched'?'bg-emerald-100 text-emerald-700':status==='partial'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-600'}`} title="Assessment against available CV evidence; not established does not mean the applicant lacks the skill">{status==='matched'?'Matched':status==='partial'?'Partial':'Not established'}</span>
+  if(status&&status!=='unknown')return <span className={`rounded-full px-2 py-1 text-xs font-semibold ${status==='matched'?'bg-emerald-100 text-emerald-700':status==='partial'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-600'}`} title="Assessment against saved professional profile evidence; not established does not mean the applicant lacks the skill">{status==='matched'?'Matched':status==='partial'?'Partial':'Not established'}</span>
   const target=normSkill(skill)
   const matched=target.length>1&&profile.some(p=>normSkill(p)===target)
-  return <span className={matched?'rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700':'text-xs text-slate-500'} title="Exact normalized skill from your saved CV; other skills require review">{matched?'Listed in CV':'Review needed'}</span>
+  return <span className={matched?'rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700':'text-xs text-slate-500'} title="Exact normalized skill documented in your saved profile; other skills require review">{matched?'Documented in profile':'Review needed'}</span>
 }
 const JobFit=({job}:{job:Job})=><span className="inline-flex flex-col items-start gap-1"><Fit n={job.fit_score}/><span className="text-[10px] text-slate-500">{fitLabel(job)}</span></span>
 const JobDates=({job}:{job:Job})=><div className="text-xs leading-5 text-slate-500"><div>Published: {date(job.published_at)}</div><div>Discovered: {date(job.insertion_date)}</div><div>Last verified: {date(job.last_verified_at)}</div></div>
