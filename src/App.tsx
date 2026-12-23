@@ -30,13 +30,13 @@ const prospectJob=(job:Job)=>['New','Interested'].includes(job.status||'New')
 const inProcessJob=(job:Job)=>['Applied','Interview Scheduled','Interviewed','Follow Up','On Hold','Offer'].includes(job.status)
 const reviewedJob=(job:Job)=>job.fit_assessment_status==='requirements_reviewed'&&hasFit(job.fit_score)
 const readyJob=(job:Job,minimum:number|null)=>canonical(job)&&prospectJob(job)&&job.vacancy_status==='open'&&reviewedJob(job)&&minimum!==null&&job.fit_score!==null&&job.fit_score>=minimum
-const needsJob=(job:Job)=>canonical(job)&&prospectJob(job)&&job.vacancy_status!=='closed'&&(job.vacancy_status!=='open'||!reviewedJob(job))
+const needsJob=(job:Job,minimum:number|null)=>canonical(job)&&prospectJob(job)&&job.vacancy_status!=='closed'&&(!reviewedJob(job)||(minimum!==null&&job.fit_score!==null&&job.fit_score>=minimum&&job.vacancy_status!=='open'))
 const jobViewMatches=(job:Job,view:JobView,minimum:number|null,duplicates:boolean)=>{
  if(view==='ready')return readyJob(job,minimum)
- if(view==='needs')return needsJob(job)
+ if(view==='needs')return needsJob(job,minimum)
  if(!duplicates&&!canonical(job))return false
  if(view==='process')return inProcessJob(job)
- if(view==='below')return prospectJob(job)&&job.vacancy_status==='open'&&reviewedJob(job)&&minimum!==null&&job.fit_score!==null&&job.fit_score<minimum
+ if(view==='below')return prospectJob(job)&&job.vacancy_status!=='closed'&&reviewedJob(job)&&minimum!==null&&job.fit_score!==null&&job.fit_score<minimum
  if(view==='closed')return job.vacancy_status==='closed'||job.status==='Closed'
  if(view==='rejected')return ['Rejected','Not Relevant'].includes(job.status)
  return true
@@ -188,7 +188,7 @@ export default function App(){
   const skills:Skill[]=Array.from(grouped.values()).map(g=>{const a=Array.from(g.values());const sum=a.reduce((n,x)=>n+x.importance,0);return {display_skill:a[0].skill,opportunity_count:a.length,main_job_count:a.length,new_opportunity_count:0,avg_importance:Math.round(sum/a.length*10)/10,demand_score:sum,matched_count:a.filter(x=>x.profile_match_status==='matched').length,partial_count:a.filter(x=>x.profile_match_status==='partial').length,unproven_count:a.filter(x=>x.profile_match_status==='unproven').length,unknown_count:a.filter(x=>!x.profile_match_status||x.profile_match_status==='unknown').length,required_count:a.filter(x=>x.requirement_level==='required').length,preferred_count:a.filter(x=>x.requirement_level==='preferred').length}}).sort((a,b)=>b.demand_score-a.demand_score)
   const scopeRows=useMemo(()=>jobs.filter(j=>jobViewMatches(j,jobView,minimumFit,showDuplicates)),[jobs,jobView,minimumFit,showDuplicates])
   const readyCount=uniqueJobs.filter(j=>readyJob(j,minimumFit)).length
-  const needsCount=uniqueJobs.filter(needsJob).length
+  const needsCount=uniqueJobs.filter(j=>needsJob(j,minimumFit)).length
   const processCount=uniqueJobs.filter(inProcessJob).length
   const filtered=useMemo(()=>scopeRows.filter(j=>{if(vacancyFilter!=='All'&&(j.vacancy_status||'unknown')!==vacancyFilter)return false;const fit=fitMatches(j.fit_score,ff);return `${j.company} ${j.position} ${j.location}`.toLowerCase().includes(q.toLowerCase())&&(sf==='All'||(j.status||'New')===sf)&&(mf==='All'||j.work_mode===mf)&&(lf==='All'||j.location===lf)&&(srcf==='All'||j.source===srcf)&&fit}).sort((a,b)=>compareFit(a,b,ranking)),[scopeRows,q,sf,mf,lf,srcf,ff,vacancyFilter,ranking])
   const changeView=(view:JobView)=>{setJobView(view);setShowDuplicates(view==='all');setQ('');setSf('All');setMf('All');setLf('All');setSrcf('All');setFf('All');setVacancyFilter('All')}
