@@ -1,0 +1,1 @@
+ALTER TABLE public.jobs ADD CONSTRAINT jobs_id_owner_unique UNIQUE (id,user_id), ADD CONSTRAINT jobs_duplicate_same_owner_fk FOREIGN KEY (duplicate_of_job_id,user_id) REFERENCES public.jobs(id,user_id) ON DELETE SET NULL (duplicate_of_job_id), ADD CONSTRAINT jobs_duplicate_not_self CHECK (duplicate_of_job_id IS NULL OR (user_id IS NOT NULL AND duplicate_of_job_id<>id));

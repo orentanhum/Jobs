@@ -1,0 +1,1 @@
+alter table public.jobs add column if not exists published_at timestamptz, add column if not exists last_verified_at timestamptz; alter table public.job_candidates add column if not exists published_at timestamptz;

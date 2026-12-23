@@ -1,0 +1,1 @@
+ALTER TABLE public.jobs ADD COLUMN IF NOT EXISTS duplicate_of_job_id bigint REFERENCES public.jobs(id) ON DELETE SET NULL; COMMENT ON COLUMN public.jobs.duplicate_of_job_id IS 'Non-destructive link to a canonical job owned by the same user; historical duplicate remains available for audit. A non-null row may be hidden from default active list but never deleted automatically.';
